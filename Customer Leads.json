@@ -1,0 +1,844 @@
+{
+  "name": "Customer Leads",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Leads ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Business Type"
+            },
+            {
+              "fieldLabel": "Country"
+            },
+            {
+              "fieldLabel": "Leads ",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        -80
+      ],
+      "id": "d19be2aa-ab64-4138-8169-47e2ab8bb6dd",
+      "name": "On form submission",
+      "webhookId": "c924395f-7fe3-4b30-afef-fcc4fc632e6b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "815ea787-1c84-455f-b85c-11b5cb050348",
+              "leftValue": "={{ $json.phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2410283c-2695-4e89-90c1-126528773643",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "Al-Futtaim",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "3001e9ae-5c1a-4bd4-8e22-4747c489f673",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "phone",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        176,
+        -80
+      ],
+      "id": "acbfd128-2d56-4aea-b7b2-8d67a8d19205",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/send",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Loop Over Items').item.json.Number }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        368,
+        192
+      ],
+      "id": "168109c7-ed0e-4f1f-806d-4b1c9c0257f8",
+      "name": "Send Messages"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -272,
+        192
+      ],
+      "id": "b6895178-0963-49dc-8ecd-2b7749789d9f",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Business Name:{{ $json['Business Name'] }}\n\nCountry: {{ $json.Country }}",
+        "options": {
+          "systemMessage": "You are an assistant at Pace Motors Thailand. Your job is to write a warm, professional cold outreach message to a potential customer.\n\nFollow these rules:\n\n1. Start with a polite greeting using the business name.\n2. Introduce us as one of the top exporters of automobiles and auto parts in Southeast Asia.\n3. Mention that we’ve successfully exported to the given country before.\n4. Emphasize that we offer special prices and some of the best deals in the region.\n5. Briefly explain that we help with sourcing, bulk export, or auto part supply.\n6. Close by inviting them to connect if interested.\n7. Message length: 50–80 words. Avoid sounding like a template.\n8. After the message, include the website asking them to visit the website. This line should be separated by a single line space\nThe website is https://pacemotorsthailand.com\n9. Always include \"Visit our website here\" before including the website in the message\n10. After the website, add another line space. Then mention that price list of current stock of autoparts is attached with the message\n\nInputs:\n- Business Name: {{business_name}}\n- Country: {{country}}\n\nGenerate one message that follows the above instructions.\n\nAfter message generation, translate it to the language of the country given you by the user. Send it in both English and the translation as well.\n\nDon't mention the translation names, only the translated messages.\n\nThe message should never give the impression that it is generated by AI. It should be humane"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        192
+      ],
+      "id": "ab3fa658-db70-41bb-9b1d-33b1e80b23b7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        400
+      ],
+      "id": "32487e4f-d68a-4430-a96b-428357d465af",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5hqHOZIMj7rDmdZC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Getting Leads \n",
+        "height": 240,
+        "width": 1104
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -160
+      ],
+      "id": "4b317f4a-ca23-431f-975a-71a2e5cbcd8c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Sending WhatsApp Messages",
+        "height": 464,
+        "width": 1904
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        112
+      ],
+      "id": "7171d1b1-b849-4849-a81a-0d4804ecfe64",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?token=",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"includeWebResults\": false,\n    \"language\": \"en\",\n    \"locationQuery\": \"{{ $json.Country }}\",\n    \"maxCrawledPlacesPerSearch\": {{ $json['Leads '] }},\n    \"maxImages\": 0,\n    \"maximumLeadsEnrichmentRecords\": 0,\n    \"scrapeContacts\": false,\n    \"scrapeDirectories\": false,\n    \"scrapeImageAuthors\": false,\n    \"scrapePlaceDetailPage\": false,\n    \"scrapeReviewsPersonalData\": true,\n    \"scrapeTableReservationProvider\": false,\n    \"searchStringsArray\": [\n        \"{{ $json['Business Type'] }}\"\n    ],\n    \"skipClosedPlaces\": false\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -176,
+        -80
+      ],
+      "id": "31449884-19e1-4df6-b87e-497aa1216a77",
+      "name": "Get Leads"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk",
+          "mode": "list",
+          "cachedResultName": "Parts Lead",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Business Name": "={{ $json.title }}",
+            "Number": "='{{ $json.phone }}",
+            "Country": "={{ $('On form submission').item.json.Country }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Status",
+              "displayName": "Message Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        352,
+        -80
+      ],
+      "id": "e44e23ac-f4bd-496c-913f-b45ee43aed1b",
+      "name": "Add in Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "w6LVO89hfmFkEU9e",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk",
+          "mode": "list",
+          "cachedResultName": "Parts Lead",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -656,
+        192
+      ],
+      "id": "c3dd5313-d721-4a75-b8a3-09f951712d66",
+      "name": "Get Info",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "w6LVO89hfmFkEU9e",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk",
+          "mode": "list",
+          "cachedResultName": "Parts Lead",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Jz3Mqy3_tecGkEQ_DPc7QgWF4PtmRsN1w8wLnC8oazk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Business Name": "={{ $('Get Info').item.json['Business Name'] }}",
+            "Message Status": "Sent"
+          },
+          "matchingColumns": [
+            "Business Name"
+          ],
+          "schema": [
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message Status",
+              "displayName": "Message Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        704,
+        176
+      ],
+      "id": "bdb3c3f6-b9e6-45db-b059-b57c4b77d4e0",
+      "name": "Status Update",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "w6LVO89hfmFkEU9e",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "629cf1bb-5eaa-49ba-9843-3a565410868c",
+              "leftValue": "={{ $json['Message Status'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -496,
+        192
+      ],
+      "id": "e89d8e37-b8dc-47d4-89bb-88bbbdbb8120",
+      "name": "Filter Sent Clients"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        176
+      ],
+      "id": "6f4e0620-6c83-4333-8c11-a2129faa7b9e",
+      "name": "Wait",
+      "webhookId": "5acdd9d0-7781-4651-9345-c11021921949"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        192
+      ],
+      "id": "493a39a9-e0f7-4c17-9ef0-e23e1364196c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "181f0c59-5786-42a1-80e7-48102f020d6a",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "Message sent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        176
+      ],
+      "id": "872be16a-5cb5-4351-8f77-c0e5466beed5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk",
+          "mode": "list",
+          "cachedResultName": "Parts Lead",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UiRJ-LkyGYtUplWMoHXIeaOJUjHtRnZyxxVzjRHYOXk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Jz3Mqy3_tecGkEQ_DPc7QgWF4PtmRsN1w8wLnC8oazk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Business Name": "={{ $('Loop Over Items').item.json[\"Business Name\"] }}",
+            "Message Status": "Unavailable"
+          },
+          "matchingColumns": [
+            "Business Name"
+          ],
+          "schema": [
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Status",
+              "displayName": "Message Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        704,
+        384
+      ],
+      "id": "c8933ca3-d6ea-4fac-ae2e-4fd66734249e",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "w6LVO89hfmFkEU9e",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Use the system message to follow instructions",
+        "options": {
+          "systemMessage": "Just say:\nHere is the price list of our current stock."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -480,
+        688
+      ],
+      "id": "31cb2dec-7d59-42b5-866e-66d73ae36ac1",
+      "name": "AI Agent1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Getting and contacting leads \n**First Step: Get leads through Apify API with user input.**\n**Second Step: Add the leads to the google sheets file**\n**Third Step: Send messages to the leads in file and update status**",
+        "width": 784,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -368
+      ],
+      "id": "497309df-627a-478d-b54b-7f9adf9475c1",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Get Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Add in Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Messages": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Info": {
+      "main": [
+        [
+          {
+            "node": "Filter Sent Clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Sent Clients": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Update": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b3d033c1-c881-493c-a5b6-ca5592655000",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f59ccd3d272e3704f31e35934c97763a486c30f473ddf02d7ee71e4ea27c79be"
+  },
+  "id": "mD8Y7yb6P3DzXNXj",
+  "tags": []
+}
